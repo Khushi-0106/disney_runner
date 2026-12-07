@@ -78,6 +78,22 @@ class ChaseManager:
         else:
             return STATE_CRITICAL
 
+    def push_closer(self, amount: float) -> bool:
+        """
+        Surges the pursuing villain closer to the player after an obstacle collision.
+        Returns True if the villain catches the player as a result.
+        """
+        if self.is_caught:
+            return False
+        self.current_distance = max(self.min_distance, self.current_distance - amount)
+        self.mistake_cooldown = 0.85
+        self.total_mistakes += 1
+        if self.current_distance <= self.min_distance:
+            self.current_distance = self.min_distance
+            self.is_caught = True
+            return True
+        return False
+
     def on_mistake(self, is_fatal: bool = False) -> bool:
         """
         Applies proximity penalty when player stumbles on an obstacle.

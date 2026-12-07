@@ -77,6 +77,11 @@ class WorldConfig:
     ability_type: str = "generic"                   # Ability key identifier
     ability_color: Tuple[int, int, int] = (255, 255, 255)
 
+    # Disney Story Lore & Atmosphere
+    movie_quote: str = "A dream is a wish your heart makes!"
+    villain_quote: str = "Hold your tongue! Back to work!"
+    story_objective: str = "Escape Lady Tremaine & reach the Royal Castle before midnight!"
+
 
 # =============================================================================
 # WORLD DEFINITIONS
@@ -127,6 +132,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=12.0,
         ability_type="glass_slipper_grace",
         ability_color=(120, 210, 255),
+        movie_quote="A dream is a wish your heart makes!",
+        villain_quote="Hold your tongue! Back to work!",
+        story_objective="Escape Lady Tremaine & reach the Royal Castle before midnight!",
     ),
 
     # -------------------------------------------------------------------------
@@ -172,6 +180,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=10.0,
         ability_type="apple_surge",
         ability_color=(255, 60, 60),
+        movie_quote="Magic Mirror on the wall, who is the fairest of them all?",
+        villain_quote="One bite and all your dreams will come true!",
+        story_objective="Flee through the Enchanted Forest away from Queen Grimhilde!",
     ),
 
     # -------------------------------------------------------------------------
@@ -217,6 +228,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=6.0,
         ability_type="carpet_flight",
         ability_color=(255, 190, 40),
+        movie_quote="Do you trust me? A whole new world awaits!",
+        villain_quote="Your eternal reward awaits, street rat!",
+        story_objective="Dash across the rooftops of Agrabah & evade Jafar's sorcery!",
     ),
 
     # -------------------------------------------------------------------------
@@ -262,6 +276,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=12.0,
         ability_type="sun_radiance",
         ability_color=(255, 230, 70),
+        movie_quote="I've got a dream! See the floating lanterns gleam!",
+        villain_quote="Mother knows best! Listen to your mother!",
+        story_objective="Flee through Corona forest and escape Mother Gothel's tower grasp!",
     ),
 
     # -------------------------------------------------------------------------
@@ -307,6 +324,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=6.0,
         ability_type="roar_pride",
         ability_color=(255, 140, 30),
+        movie_quote="Remember who you are! The true King returns!",
+        villain_quote="Long live the King!",
+        story_objective="Sprint across the Pride Lands and outrun Scar's hyena ambush!",
     ),
 
     # -------------------------------------------------------------------------
@@ -352,6 +372,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=10.0,
         ability_type="ocean_surge",
         ability_color=(40, 220, 240),
+        movie_quote="Part of that world! Flipping your fins you don't get too far!",
+        villain_quote="Life's full of tough choices, isn't it, poopsies?",
+        story_objective="Swim swiftly across Atlantica reefs and escape Ursula's tentacles!",
     ),
 
     # -------------------------------------------------------------------------
@@ -397,6 +420,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=7.0,
         ability_type="pixie_flight",
         ability_color=(120, 255, 140),
+        movie_quote="All you need is faith, trust, and a little pixie dust!",
+        villain_quote="I'll get you for this, Peter Pan, if it's the last thing I do!",
+        story_objective="Fly through Neverland forest and evade Captain Hook's cutlass!",
     ),
 
     # -------------------------------------------------------------------------
@@ -418,13 +444,13 @@ WORLDS: List[WorldConfig] = [
         fog_end=190.0,
         scenery_style="snow",
         foliage_tint=(0.70, 0.84, 0.92),
-        runner_name="Anna",
-        runner_jacket=(0.18, 0.42, 0.72),
-        runner_pants=(0.55, 0.38, 0.22),
-        runner_shoes=(0.32, 0.22, 0.14),
-        runner_hair=(0.68, 0.48, 0.22),
-        runner_skin=(0.95, 0.84, 0.74),
-        runner_accent=(0.80, 0.22, 0.28),
+        runner_name="Elsa",
+        runner_jacket=(0.58, 0.86, 0.98),
+        runner_pants=(0.68, 0.90, 1.00),
+        runner_shoes=(0.85, 0.96, 1.00),
+        runner_hair=(0.95, 0.95, 0.90),
+        runner_skin=(0.95, 0.86, 0.78),
+        runner_accent=(0.82, 0.95, 1.00),
         villain_name="Hans",
         villain_gown=(0.85, 0.88, 0.92),
         villain_accent=(0.15, 0.25, 0.45),
@@ -442,6 +468,9 @@ WORLDS: List[WorldConfig] = [
         ability_duration=14.0,
         ability_type="frost_barrier",
         ability_color=(160, 225, 255),
+        movie_quote="Let it go, let it go! Can't hold it back anymore!",
+        villain_quote="If only there was someone out there who loved you!",
+        story_objective="Glide across the Arendelle ice floes and outrun Prince Hans!",
     ),
 ]
 

@@ -21,6 +21,16 @@ class ScoreManager:
         self.is_game_over = False
         self.game_over_reason = ""
         self.multiplier: float = 1.0  # Dynamic multiplier (e.g. 2.0x during Double Score)
+        # Collision Speed Penalty Tracking
+        self.penalty_factor: float = 1.0
+        self.penalty_duration: float = 0.0
+        self.penalty_timer: float = 0.0
+
+    def apply_speed_penalty(self, factor: float = 0.65, duration: float = 1.2) -> None:
+        """Applies temporary speed reduction following an obstacle collision."""
+        self.penalty_factor = min(self.penalty_factor, factor)
+        self.penalty_duration = max(self.penalty_duration, duration)
+        self.penalty_timer = max(self.penalty_timer, duration)
 
     def set_multiplier(self, multiplier: float) -> None:
         """Sets active score multiplier (e.g. 2.0)."""
@@ -41,7 +51,17 @@ class ScoreManager:
 
         # Gradual difficulty progression: speed scales smoothly with distance (up to +10.0 units/sec)
         speed_boost = min(10.0, (self.distance / 120.0) * 0.75)
-        self.current_speed = self.base_speed + speed_boost
+        base_target_speed = self.base_speed + speed_boost
+
+        # Apply collision speed penalty recovery
+        if self.penalty_timer > 0.0:
+            self.penalty_timer = max(0.0, self.penalty_timer - delta_time)
+            recovery_ratio = self.penalty_timer / max(0.001, self.penalty_duration)
+            effective_penalty = 1.0 - (1.0 - self.penalty_factor) * recovery_ratio
+            self.current_speed = base_target_speed * effective_penalty
+        else:
+            self.penalty_factor = 1.0
+            self.current_speed = base_target_speed
 
         # Score computation: distance points scaled by multiplier + collectible points
         if self.multiplier > 1.0:
@@ -79,5 +99,8 @@ class ScoreManager:
         self.collectible_score = 0
         self.score = 0
         self.multiplier = 1.0
+        self.penalty_factor = 1.0
+        self.penalty_duration = 0.0
+        self.penalty_timer = 0.0
         self.is_game_over = False
         self.game_over_reason = ""

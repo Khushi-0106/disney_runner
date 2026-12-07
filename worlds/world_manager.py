@@ -44,6 +44,10 @@ class WorldManager:
 
         # Statistics
         self.total_transitions: int = 0
+        self._score_at_last_transition: int = 0
+        self.score_threshold: int = 100
+        self.coins_in_current_world: int = 0
+        self.coin_threshold: int = 200
 
     # -------------------------------------------------------------------------
     # Properties
@@ -95,9 +99,9 @@ class WorldManager:
         """Resume the world timer."""
         self._paused = False
 
-    def update(self, delta_time: float) -> bool:
+    def update(self, delta_time: float, current_score: Optional[int] = None) -> bool:
         """
-        Advance the world timer.
+        Advance the world timer or check score milestones.
         Returns True if a world transition was triggered this frame.
         Does not advance when paused or game-over.
         """
@@ -106,13 +110,19 @@ class WorldManager:
 
         self._world_timer += delta_time
 
-        if self._world_timer >= self.world_duration and not self._transition_requested:
+        score_triggered = (
+            current_score is not None and
+            (current_score - self._score_at_last_transition) >= self.score_threshold
+        )
+
+        if score_triggered and not self._transition_requested:
             self._transition_requested = True
+            print(f"[WORLD] Score milestone reached (+100 pts -> {current_score} total)! Advancing Disney Story World...")
             return True
 
         return False
 
-    def advance_world(self) -> WorldConfig:
+    def advance_world(self, current_score: Optional[int] = None) -> WorldConfig:
         """
         Advances to the next world. Called by the transition system when the
         fade/blend transition is complete. Resets the timer and fires callbacks.
@@ -120,6 +130,9 @@ class WorldManager:
         """
         self._current_index = (self._current_index + 1) % self._total_worlds
         self._world_timer = 0.0
+        self.coins_in_current_world = 0 # Reset 200 coins counter for new world
+        if current_score is not None:
+            self._score_at_last_transition = current_score
         self._transition_requested = False
         self.total_transitions += 1
 

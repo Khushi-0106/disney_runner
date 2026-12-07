@@ -3,7 +3,7 @@ window.py - GLFW Window Lifecycle and OpenGL Context Manager.
 Encapsulates window creation, resize callbacks, frame delta timing, and input polling.
 """
 
-from typing import Callable, Optional
+from typing import Callable, Optional, List
 import glfw
 from OpenGL.GL import glViewport
 from config import settings
@@ -29,7 +29,11 @@ class Window:
         self.delta_time = 0.0
 
         # Resize callbacks registry
-        self._resize_callbacks: list[Callable[[int, int], None]] = []
+        self._resize_callbacks: List[Callable[[int, int], None]] = []
+        # External key callbacks (do not override with built-in ESC-close)
+        self._external_key_callbacks: List[Callable] = []
+        # Mouse click callbacks
+        self._mouse_button_callbacks: List[Callable] = []
 
         self._init_glfw()
 
@@ -59,7 +63,9 @@ class Window:
 
         # Setup callbacks
         glfw.set_framebuffer_size_callback(self.window, self._framebuffer_size_callback)
-        glfw.set_key_callback(self.window, self._key_callback)
+        # NOTE: Key callback set here as default; replaced by InputManager in main.py
+        glfw.set_key_callback(self.window, self._key_callback_combined)
+        glfw.set_mouse_button_callback(self.window, self._mouse_button_callback_combined)
 
         # Configure initial viewport
         fb_width, fb_height = glfw.get_framebuffer_size(self.window)
@@ -71,6 +77,16 @@ class Window:
         """Register a callback for window/framebuffer resize events."""
         self._resize_callbacks.append(callback)
 
+    def add_key_callback(self, callback: Callable) -> None:
+        """Register an external key callback (e.g. InputManager) without losing ESC-close."""
+        self._external_key_callbacks.append(callback)
+        # Re-install combined callback so GLFW knows about it
+        glfw.set_key_callback(self.window, self._key_callback_combined)
+
+    def add_mouse_button_callback(self, callback: Callable) -> None:
+        """Register a mouse button callback."""
+        self._mouse_button_callbacks.append(callback)
+
     def _framebuffer_size_callback(self, window, width: int, height: int) -> None:
         """Internal callback invoked by GLFW when window dimensions change."""
         if width > 0 and height > 0:
@@ -80,10 +96,22 @@ class Window:
             for callback in self._resize_callbacks:
                 callback(width, height)
 
-    def _key_callback(self, window, key: int, scancode: int, action: int, mods: int) -> None:
-        """Default key handler: ESC to close window."""
-        if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
-            glfw.set_window_should_close(window, True)
+    def _key_callback_combined(self, window, key: int, scancode: int, action: int, mods: int) -> None:
+        """Combined key handler: routes to all registered external callbacks first."""
+        for cb in self._external_key_callbacks:
+            try:
+                cb(window, key, scancode, action, mods)
+            except Exception as e:
+                print(f"[WINDOW] key callback error: {e}")
+
+    def _mouse_button_callback_combined(self, window, button: int, action: int, mods: int) -> None:
+        """Routes mouse clicks to all registered mouse button callbacks."""
+        for cb in self._mouse_button_callbacks:
+            try:
+                x, y = glfw.get_cursor_pos(window)
+                cb(window, button, action, mods, x, y)
+            except Exception as e:
+                print(f"[WINDOW] mouse callback error: {e}")
 
     def update_delta_time(self) -> float:
         """Calculates elapsed time between consecutive frames in seconds."""

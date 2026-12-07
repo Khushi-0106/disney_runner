@@ -183,6 +183,10 @@ class PowerUpManager:
             })
         return items
 
+    def get_active_summary(self) -> List[Dict[str, Any]]:
+        """Alias for get_active_display_list for HUD integration."""
+        return self.get_active_display_list()
+
     def reset(self) -> None:
         """Clears all active power-ups and resets debounce."""
         self.active_powerups.clear()

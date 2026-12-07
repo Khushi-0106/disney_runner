@@ -1,17 +1,18 @@
 """
-player.py - Advanced 3D Character Entities with 8 Unique Disney Runner Designs.
-Features distinct silhouettes, hair styles, costumes, facial accents, and accessories:
- 0. Cinderella: Ball gown running bodice, blonde bun, blue headband, choker, glass slippers.
- 1. Snow White: Blue bodice with slashed red puff sleeves, white stand collar, dark bob hair, red hair ribbon bow.
- 2. Aladdin: Open purple vest, shirtless chest detail, white baggy harem pants, red fez cap, curled toe slippers.
- 3. Rapunzel: Lavender corset dress with pink lace, cascading golden braid with woven flower pins.
- 4. Simba: Feline stylized humanoid runner, gold/amber fur, glorious red-brown chest/neck lion mane, perked ears, tail.
- 5. Ariel: Shimmering purple seashell top, emerald scaled leggings, flowing red hair with starfish hair accessory.
- 6. Peter Pan: Forest green jagged tunic with belt & dagger sheath, auburn hair, pointed green cap with red feather.
- 7. Anna: Nordic winter traveling cloak, magenta capelet with brass clasp, dark dress with rosemaling gold trim, braided pigtails.
+player.py - High-Fidelity 3D Disney Hero/Heroine Player Entities.
+Replaces blocky/Minecraft geometric primitives with smooth, organic,
+distinct Disney characters:
+ 0. Cinderella: Flared royal ballgown, sweet expressive face, blonde updo bun, glass slippers.
+ 1. Snow White: Blue bodice, standup white collar, red ribbon bow on black bob hair, yellow gown.
+ 2. Aladdin: Athletic physique, open purple bolero vest, red fez cap, baggy white harem pants.
+ 3. Rapunzel: Lavender corset dress with pink ribbon lacing, massive cascading golden flower braid.
+ 4. Simba: Athletic feline quadruped lion anatomy, amber eyes, majestic chestnut mane, tufted tail.
+ 5. Ariel: Shimmering purple seashell top, flowing crimson hair, emerald scaled mermaid fin.
+ 6. Peter Pan: Forest green jagged tunic, feathered cap, leather dagger scabbard, woodland boots.
+ 7. Elsa: Shimmering ice-blue coronation gown, sheer capelet, platinum blonde French braid.
 """
 
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Sequence, Optional
 import numpy as np
 import pyrr
 from config import settings
@@ -19,7 +20,10 @@ from engine.mesh import Mesh, VertexAttribute
 from engine.shader import ShaderProgram
 from engine.camera import Camera
 from engine.renderer import Renderer
-from entities.scenery import add_box, add_quad
+from engine.organic_mesh import (
+    add_ellipsoid, add_sphere, add_tapered_cylinder, add_flared_skirt,
+    add_curved_strand, add_disney_face
+)
 from player.movement import PlayerMovement
 from player.animation import PlayerAnimation
 
@@ -38,7 +42,7 @@ def _mesh(vertices: list) -> Mesh:
 
 
 # =============================================================================
-# 1. RUNNER TORSO MESH FACTORY (WORLD SPECIFIC SILHOUETTES & CLOTHING)
+# 1. RUNNER TORSO MESH FACTORY (ORGANIC 3D SILHOUETTES & CLOTHING)
 # =============================================================================
 
 def create_runner_torso(world_idx: int, world_config) -> Mesh:
@@ -47,104 +51,112 @@ def create_runner_torso(world_idx: int, world_config) -> Mesh:
     ac = list(world_config.runner_accent)
     sk = list(world_config.runner_skin)
     gold = [0.96, 0.82, 0.22]
-    white = [0.95, 0.95, 0.95]
+    white = [0.96, 0.96, 0.98]
 
     if world_idx == 0:
-        # Cinderella: Gown-inspired running corset with silver front tabard & white collar
-        add_box(vertices, [-0.24, 0.08, -0.15], [0.24, 0.62, 0.15], jk)
-        # Silver/White center bodice panel
-        add_quad(vertices, [-0.08, 0.10, -0.155], [0.08, 0.10, -0.155],
-                 [0.11, 0.60, -0.155], [-0.11, 0.60, -0.155], white, [0.0, 0.0, -1.0])
-        # Waist peplum puffs
-        add_box(vertices, [-0.27, 0.04, -0.17], [-0.18, 0.16, 0.17], [c * 1.15 for c in jk])
-        add_box(vertices, [ 0.18, 0.04, -0.17], [ 0.27, 0.16, 0.17], [c * 1.15 for c in jk])
-        # Black velvet choker at neck
-        add_box(vertices, [-0.09, 0.60, -0.09], [0.09, 0.66, 0.09], [0.10, 0.08, 0.12])
+        # Cinderella: Gown-inspired bodice + flared bell skirt with folds
+        # Torso core
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.60, 0.0], 0.18, 0.22, jk, sectors=12)
+        # Silver/White sweetheart center bodice panel
+        add_ellipsoid(vertices, [0.0, 0.38, -0.15], [0.12, 0.18, 0.06], white, rings=6, sectors=8)
+        # Flared peplum gown puffs around hips
+        add_ellipsoid(vertices, [-0.22, 0.12, 0.0], [0.10, 0.09, 0.14], [c * 1.15 for c in jk], rings=6, sectors=8)
+        add_ellipsoid(vertices, [ 0.22, 0.12, 0.0], [0.10, 0.09, 0.14], [c * 1.15 for c in jk], rings=6, sectors=8)
+        # Delicate black velvet choker
+        add_tapered_cylinder(vertices, [0.0, 0.58, 0.0], [0.0, 0.64, 0.0], 0.09, 0.09, [0.12, 0.10, 0.14], sectors=8)
 
     elif world_idx == 1:
-        # Snow White: Royal blue bodice, yellow waist trim, tall standing white collar
-        blue = [0.15, 0.25, 0.70]
+        # Snow White: Royal blue bodice, yellow waist trim, high white standup collar behind neck (+Z)
+        blue = [0.16, 0.28, 0.72]
+        yellow = [0.96, 0.86, 0.20]
         red = [0.85, 0.12, 0.15]
-        yellow = [0.95, 0.85, 0.18]
-        add_box(vertices, [-0.24, 0.08, -0.15], [0.24, 0.60, 0.15], blue)
-        # Gold front laced trim
-        add_box(vertices, [-0.02, 0.12, -0.155], [0.02, 0.58, -0.151], yellow)
-        # Standing high white collar behind neck (+Z)
-        add_box(vertices, [-0.22, 0.55, 0.08], [0.22, 0.78, 0.16], white)
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.58, 0.0], 0.18, 0.22, blue, sectors=12)
+        # Yellow front laced ribbon trim
+        add_tapered_cylinder(vertices, [0.0, 0.12, -0.16], [0.0, 0.56, -0.16], 0.02, 0.02, yellow, sectors=6)
+        # Tall white standing fan collar behind neck (+Z)
+        collar_pts = [[-0.22, 0.52, 0.06], [0.0, 0.76, 0.16], [0.22, 0.52, 0.06]]
+        add_curved_strand(vertices, collar_pts, radius=0.04, color=white, sectors=6)
 
     elif world_idx == 2:
-        # Aladdin: Open purple vest revealing skin chest & gold trimmed edge
-        purple = [0.42, 0.14, 0.52]
-        add_box(vertices, [-0.22, 0.08, -0.14], [0.22, 0.60, 0.14], sk) # Chest skin
-        # Left and Right vest flaps
-        add_box(vertices, [-0.24, 0.08, -0.15], [-0.10, 0.62, 0.15], purple)
-        add_box(vertices, [ 0.10, 0.08, -0.15], [ 0.24, 0.62, 0.15], purple)
-        # Red sash cummerbund belt
-        add_box(vertices, [-0.25, 0.00, -0.16], [ 0.25, 0.10, 0.16], [0.85, 0.15, 0.15])
+        # Aladdin: Athletic chest with open purple bolero vest and crimson cummerbund sash
+        purple = [0.44, 0.15, 0.54]
+        crimson = [0.85, 0.14, 0.16]
+        # Athletic muscular chest
+        add_ellipsoid(vertices, [0.0, 0.38, 0.0], [0.20, 0.22, 0.14], sk, rings=8, sectors=12)
+        # Open vest flaps
+        add_ellipsoid(vertices, [-0.16, 0.38, 0.0], [0.08, 0.24, 0.15], purple, rings=6, sectors=8)
+        add_ellipsoid(vertices, [ 0.16, 0.38, 0.0], [0.08, 0.24, 0.15], purple, rings=6, sectors=8)
+        # Crimson sash belt around waist
+        add_tapered_cylinder(vertices, [0.0, 0.08, 0.0], [0.0, 0.18, 0.0], 0.22, 0.20, crimson, sectors=10)
 
     elif world_idx == 3:
-        # Rapunzel: Lavender corset with pink criss-cross ribbon laces & puff shoulders
-        lavender = [0.65, 0.45, 0.78]
-        pink = [0.95, 0.60, 0.75]
-        add_box(vertices, [-0.24, 0.08, -0.15], [0.24, 0.62, 0.15], lavender)
-        add_quad(vertices, [-0.08, 0.10, -0.155], [0.08, 0.10, -0.155],
-                 [0.10, 0.55, -0.155], [-0.10, 0.55, -0.155], pink, [0.0, 0.0, -1.0])
-        add_box(vertices, [-0.24, 0.04, -0.16], [0.24, 0.10, 0.16], gold)
+        # Rapunzel: Bavarian lavender corset with criss-crossed pink ribbon laces and gold embroidery
+        lavender = [0.65, 0.44, 0.78]
+        pink = [0.95, 0.58, 0.72]
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.60, 0.0], 0.18, 0.21, lavender, sectors=12)
+        # Pink sweetheart corset center
+        add_ellipsoid(vertices, [0.0, 0.38, -0.14], [0.11, 0.16, 0.06], pink, rings=6, sectors=8)
+        # Gold filigree waist band
+        add_tapered_cylinder(vertices, [0.0, 0.08, 0.0], [0.0, 0.14, 0.0], 0.20, 0.19, gold, sectors=10)
 
     elif world_idx == 4:
-        # Simba: Feline lion anatomy — golden fur with majestic red-brown mane
+        # Simba: Feline muscular quadruped torso with golden fur and magnificent red-brown mane
         gold_fur = [0.90, 0.72, 0.32]
-        mane_col = [0.65, 0.30, 0.10]
+        mane_col = [0.65, 0.28, 0.10]
         cream = [0.96, 0.90, 0.75]
-        add_box(vertices, [-0.23, 0.08, -0.15], [0.23, 0.60, 0.15], gold_fur)
-        # Cream chest bib
-        add_quad(vertices, [-0.10, 0.10, -0.155], [0.10, 0.10, -0.155],
-                 [0.12, 0.52, -0.155], [-0.12, 0.52, -0.155], cream, [0.0, 0.0, -1.0])
-        # Majestic chest & shoulder mane ruff
-        add_box(vertices, [-0.27, 0.42, -0.18], [0.27, 0.70, 0.18], mane_col)
-        # Tail attached to lower spine extending backward (+Z)
-        add_box(vertices, [-0.04, 0.08, 0.14], [0.04, 0.35, 0.38], gold_fur)
-        add_box(vertices, [-0.06, 0.30, 0.36], [0.06, 0.44, 0.48], mane_col) # Tail tuft
+        # Main athletic torso
+        add_ellipsoid(vertices, [0.0, 0.35, 0.0], [0.22, 0.26, 0.24], gold_fur, rings=8, sectors=12)
+        # Cream underbelly bib
+        add_ellipsoid(vertices, [0.0, 0.30, -0.15], [0.12, 0.18, 0.08], cream, rings=6, sectors=8)
+        # Voluminous mane ruff framing neck & shoulders
+        add_ellipsoid(vertices, [0.0, 0.55, 0.0], [0.28, 0.20, 0.26], mane_col, rings=8, sectors=12)
+        # Dynamic feline tail extending behind (+Z)
+        tail_pts = [[0.0, 0.22, 0.18], [0.0, 0.36, 0.36], [0.0, 0.50, 0.46], [0.0, 0.58, 0.40]]
+        add_curved_strand(vertices, tail_pts, radius=0.035, color=gold_fur, sectors=6)
+        add_sphere(vertices, [0.0, 0.58, 0.40], 0.07, mane_col, rings=5, sectors=6)
 
     elif world_idx == 5:
-        # Ariel: Lavender/purple seashell top with green shimmering scale bodice
-        seashell_purple = [0.68, 0.35, 0.80]
+        # Ariel: Shimmering purple seashell top + emerald green scaled waist
+        seashell_purple = [0.68, 0.35, 0.82]
         scale_green = [0.12, 0.68, 0.62]
-        add_box(vertices, [-0.22, 0.08, -0.14], [0.22, 0.60, 0.14], sk) # Midriff
-        # Seashell cups on front
-        add_box(vertices, [-0.22, 0.34, -0.18], [-0.03, 0.54, -0.12], seashell_purple)
-        add_box(vertices, [ 0.03, 0.34, -0.18], [ 0.22, 0.54, -0.12], seashell_purple)
-        # Emerald waistband
-        add_box(vertices, [-0.24, 0.06, -0.15], [ 0.24, 0.16, 0.15], scale_green)
+        # Contoured midriff
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.58, 0.0], 0.17, 0.20, sk, sectors=10)
+        # Organic seashell cups
+        add_ellipsoid(vertices, [-0.10, 0.42, -0.14], [0.09, 0.09, 0.07], seashell_purple, rings=6, sectors=8)
+        add_ellipsoid(vertices, [ 0.10, 0.42, -0.14], [0.09, 0.09, 0.07], seashell_purple, rings=6, sectors=8)
+        # Emerald scaled waistband
+        add_tapered_cylinder(vertices, [0.0, 0.08, 0.0], [0.0, 0.18, 0.0], 0.20, 0.18, scale_green, sectors=10)
 
     elif world_idx == 6:
-        # Peter Pan: Forest green jagged tunic with brown rope belt & dagger sheath
-        forest_green = [0.18, 0.52, 0.22]
+        # Peter Pan: Forest green jagged tunic with brown leather belt & golden dagger
+        forest_green = [0.18, 0.54, 0.24]
         leather = [0.42, 0.28, 0.16]
-        add_box(vertices, [-0.24, 0.08, -0.15], [0.24, 0.62, 0.15], forest_green)
-        # V-neck chest skin triangle
-        add_quad(vertices, [-0.06, 0.46, -0.155], [0.06, 0.46, -0.155],
-                 [0.08, 0.62, -0.155], [-0.08, 0.62, -0.155], sk, [0.0, 0.0, -1.0])
-        # Leather belt with golden dagger sheath on right hip
-        add_box(vertices, [-0.25, 0.08, -0.16], [0.25, 0.16, 0.16], leather)
-        add_box(vertices, [0.22, 0.00, -0.12], [0.28, 0.26, -0.04], gold)
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.60, 0.0], 0.20, 0.22, forest_green, sectors=12)
+        # V-neck chest skin accent
+        add_ellipsoid(vertices, [0.0, 0.52, -0.14], [0.08, 0.08, 0.05], sk, rings=5, sectors=6)
+        # Leather belt
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.18, 0.0], 0.22, 0.21, leather, sectors=10)
+        # Gold dagger on hip
+        add_ellipsoid(vertices, [0.22, 0.15, -0.05], [0.04, 0.12, 0.04], gold, rings=4, sectors=6)
 
     else:
-        # Anna (Frozen): Black Nordic vest with gold rosemaling embroidery & magenta capelet
-        black_vest = [0.12, 0.14, 0.18]
-        magenta = [0.72, 0.14, 0.38]
-        add_box(vertices, [-0.24, 0.08, -0.15], [0.24, 0.60, 0.15], black_vest)
-        # Gold rosemaling front filigree
-        add_box(vertices, [-0.03, 0.14, -0.155], [0.03, 0.54, -0.151], gold)
-        add_box(vertices, [-0.14, 0.26, -0.155], [0.14, 0.32, -0.151], gold)
-        # Magenta capelet draped over shoulders & back (+Z)
-        add_box(vertices, [-0.28, 0.40, -0.08], [0.28, 0.64, 0.22], magenta)
+        # Elsa: Shimmering ice-blue coronation gown with sheer crystalline capelet
+        ice_blue = [0.58, 0.86, 0.98]
+        crystal_frost = [0.82, 0.94, 1.00]
+        capelet = [0.72, 0.90, 1.00]
+        add_tapered_cylinder(vertices, [0.0, 0.12, 0.0], [0.0, 0.60, 0.0], 0.18, 0.21, ice_blue, sectors=12)
+        # Sweetheart crystalline bodice
+        add_ellipsoid(vertices, [0.0, 0.38, -0.13], [0.11, 0.16, 0.06], crystal_frost, rings=6, sectors=8)
+        # Translucent crystalline capelet flowing behind (+Z)
+        cape_pts = [[-0.24, 0.54, 0.04], [0.0, 0.48, 0.16], [0.24, 0.54, 0.04]]
+        add_curved_strand(vertices, cape_pts, radius=0.035, color=capelet, sectors=6)
+        add_ellipsoid(vertices, [0.0, 0.35, 0.18], [0.24, 0.20, 0.08], capelet, rings=6, sectors=8)
 
     return _mesh(vertices)
 
 
 # =============================================================================
-# 2. RUNNER HEAD MESH FACTORY (WORLD SPECIFIC HAIR, ACCESSORIES & EYES)
+# 2. RUNNER HEAD MESH FACTORY (ORGANIC DISNEY FACES, HAIR & ACCESSORIES)
 # =============================================================================
 
 def create_runner_head(world_idx: int, world_config) -> Mesh:
@@ -152,110 +164,121 @@ def create_runner_head(world_idx: int, world_config) -> Mesh:
     sk = list(world_config.runner_skin)
     hr = list(world_config.runner_hair)
     ac = list(world_config.runner_accent)
-    eye_dark = [0.12, 0.10, 0.14]
-    eye_white = [0.98, 0.98, 0.98]
-    lip_color = [0.82, 0.35, 0.38]
+    gold = [0.96, 0.82, 0.22]
 
-    # Base Head Core (X: -0.16 to 0.16, Y: 0.0 to 0.32, Z: -0.16 to 0.16)
-    add_box(vertices, [-0.16, 0.0, -0.16], [0.16, 0.32, 0.16], sk)
+    # Base Organic Head (ellipsoid centered at [0.0, 0.16, 0.0] with radii [0.16, 0.18, 0.16])
+    head_c = [0.0, 0.16, 0.0]
+    head_r = [0.16, 0.18, 0.16]
+    add_ellipsoid(vertices, head_c, head_r, sk, rings=10, sectors=14)
 
-    # Expressive Anime/Disney Eyes on front (-Z face)
-    # Left eye
-    add_box(vertices, [-0.13, 0.12, -0.165], [-0.03, 0.22, -0.158], eye_white)
-    add_box(vertices, [-0.10, 0.14, -0.168], [-0.04, 0.20, -0.162], eye_dark)
-    # Right eye
-    add_box(vertices, [ 0.03, 0.12, -0.165], [ 0.13, 0.22, -0.158], eye_white)
-    add_box(vertices, [ 0.04, 0.14, -0.168], [ 0.10, 0.20, -0.162], eye_dark)
-    # Lips
-    add_box(vertices, [-0.04, 0.04, -0.165], [0.04, 0.07, -0.158], lip_color)
+    # Sculpt Expressive Disney Face on front (-Z face)
+    gender = "male" if world_idx in (2, 6) else "female"
+    eye_col = (0.2, 0.55, 0.88) if world_idx in (0, 7) else ((0.18, 0.65, 0.35) if world_idx in (3, 5) else (0.35, 0.22, 0.12))
+    add_disney_face(vertices, head_c, head_r, eye_color=eye_col, gender=gender, facing_z=-1.0)
 
     if world_idx == 0:
-        # Cinderella: Elegant blonde swept updo bun + light blue satin headband
-        add_box(vertices, [-0.18, 0.18, -0.14], [0.18, 0.36, 0.19], hr)
-        # High round ballerina bun on top
-        add_box(vertices, [-0.12, 0.34, -0.04], [0.12, 0.52, 0.16], [c * 1.1 for c in hr])
-        # Blue satin headband with diamond jewel
-        add_box(vertices, [-0.185, 0.26, -0.16], [0.185, 0.32, -0.08], ac)
-        add_box(vertices, [-0.03, 0.30, -0.168], [0.03, 0.34, -0.155], [0.90, 0.95, 1.0])
+        # Cinderella: Elegant blonde swept chignon bun + light blue satin headband
+        # Hair volume over scalp
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.18, 0.16, 0.18], hr, rings=8, sectors=12)
+        # High elegant round ballerina bun
+        add_sphere(vertices, [0.0, 0.38, 0.08], 0.12, [min(1.0, c * 1.1) for c in hr], rings=8, sectors=10)
+        # Blue satin headband
+        band_pts = [[-0.17, 0.20, -0.04], [0.0, 0.32, -0.06], [0.17, 0.20, -0.04]]
+        add_curved_strand(vertices, band_pts, radius=0.022, color=ac, sectors=6)
+        # Diamond gem at center of headband
+        add_sphere(vertices, [0.0, 0.32, -0.08], 0.025, [0.95, 0.98, 1.0], rings=4, sectors=6)
 
     elif world_idx == 1:
-        # Snow White: Jet-black bob hairstyle curling inward + bright red bow on top
-        add_box(vertices, [-0.19, 0.14, -0.14], [0.19, 0.36, 0.19], hr)
-        # Side bob hair curls
-        add_box(vertices, [-0.21, 0.02, -0.10], [-0.15, 0.22, 0.12], hr)
-        add_box(vertices, [ 0.15, 0.02, -0.10], [ 0.21, 0.22, 0.12], hr)
+        # Snow White: Jet-black bob hairstyle curling softly inward + bright red ribbon bow
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.19, 0.16, 0.18], hr, rings=8, sectors=12)
+        # Side bob curls framing cheeks
+        add_ellipsoid(vertices, [-0.17, 0.12, -0.02], [0.06, 0.12, 0.10], hr, rings=6, sectors=8)
+        add_ellipsoid(vertices, [ 0.17, 0.12, -0.02], [0.06, 0.12, 0.10], hr, rings=6, sectors=8)
         # Red ribbon bow on top
-        add_box(vertices, [-0.10, 0.34, -0.08], [0.10, 0.44, 0.02], ac)
-        add_box(vertices, [-0.03, 0.35, -0.09], [0.03, 0.42, 0.03], [0.70, 0.08, 0.10])
+        add_ellipsoid(vertices, [-0.06, 0.35, -0.04], [0.05, 0.04, 0.04], ac, rings=5, sectors=6)
+        add_ellipsoid(vertices, [ 0.06, 0.35, -0.04], [0.05, 0.04, 0.04], ac, rings=5, sectors=6)
+        add_sphere(vertices, [0.0, 0.35, -0.04], 0.03, [0.70, 0.08, 0.10], rings=4, sectors=6)
 
     elif world_idx == 2:
-        # Aladdin: Thick black hair with wind-swept front bang + iconic tilted red fez
-        add_box(vertices, [-0.18, 0.18, -0.14], [0.18, 0.38, 0.19], hr)
-        add_box(vertices, [-0.08, 0.26, -0.19], [0.08, 0.35, -0.14], hr) # Front swoop
+        # Aladdin: Thick tousled black hair with wind-swept front bang + iconic tilted red fez
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.18, 0.16, 0.18], hr, rings=8, sectors=12)
+        # Front hair swoop
+        add_ellipsoid(vertices, [0.0, 0.28, -0.15], [0.12, 0.07, 0.08], hr, rings=6, sectors=8)
         # Tilted red Fez hat
-        add_box(vertices, [0.02, 0.36, -0.06], [0.14, 0.52, 0.06], [0.85, 0.12, 0.15])
-        # Gold tassel
-        add_box(vertices, [0.12, 0.42, 0.04], [0.16, 0.48, 0.12], [0.95, 0.82, 0.22])
+        add_tapered_cylinder(vertices, [0.06, 0.32, 0.0], [0.08, 0.45, 0.02], 0.08, 0.065, [0.85, 0.12, 0.15], sectors=8)
+        # Gold tassel dangling
+        add_sphere(vertices, [0.12, 0.42, 0.06], 0.025, gold, rings=4, sectors=6)
 
     elif world_idx == 3:
-        # Rapunzel: Cascading golden hair with long thick braid swinging down the back (+Z)
-        add_box(vertices, [-0.18, 0.18, -0.14], [0.18, 0.38, 0.19], hr)
-        # Mega braid extending down the back
-        add_box(vertices, [-0.10, -0.10, 0.14], [0.10, 0.34, 0.24], hr)
-        add_box(vertices, [-0.08, -0.35, 0.16], [0.08, -0.10, 0.24], [c * 1.08 for c in hr])
-        # Flower clips in hair (magenta & white blossoms)
-        add_box(vertices, [-0.16, 0.22, 0.15], [-0.10, 0.28, 0.20], [0.95, 0.35, 0.65])
-        add_box(vertices, [ 0.02, 0.08, 0.21], [ 0.08, 0.14, 0.26], [0.95, 0.85, 0.25])
+        # Rapunzel: Cascading golden hair with massive 10-foot braid draped down back (+Z)
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.18, 0.16, 0.18], hr, rings=8, sectors=12)
+        # Cascading thick floral braid swinging down the back (+Z)
+        braid_pts = [
+            [0.0, 0.26, 0.16], [0.05, 0.10, 0.22], [-0.04, -0.08, 0.25],
+            [0.06, -0.25, 0.28], [-0.02, -0.42, 0.26], [0.04, -0.60, 0.24]
+        ]
+        add_curved_strand(vertices, braid_pts, radius=0.065, color=hr, sectors=8)
+        # Flower clips woven into braid
+        add_sphere(vertices, [0.06, 0.10, 0.27], 0.035, [0.95, 0.40, 0.70], rings=4, sectors=6)
+        add_sphere(vertices, [-0.05, -0.10, 0.29], 0.035, [0.95, 0.85, 0.30], rings=4, sectors=6)
+        add_sphere(vertices, [0.07, -0.30, 0.31], 0.032, [0.40, 0.80, 0.95], rings=4, sectors=6)
 
     elif world_idx == 4:
-        # Simba: Lion cub/youth head with adorable perked ears and mane crown
-        add_box(vertices, [-0.18, 0.12, -0.15], [0.18, 0.38, 0.18], hr)
-        # Perked triangular lion ears
-        add_box(vertices, [-0.22, 0.32, -0.06], [-0.14, 0.48, 0.06], [0.90, 0.72, 0.32])
-        add_box(vertices, [-0.19, 0.34, -0.04], [-0.15, 0.44, 0.04], [0.55, 0.25, 0.10])
-        add_box(vertices, [ 0.14, 0.32, -0.06], [ 0.22, 0.48, 0.06], [0.90, 0.72, 0.32])
-        add_box(vertices, [ 0.15, 0.34, -0.04], [ 0.19, 0.44, 0.04], [0.55, 0.25, 0.10])
-        # Dark lion nose
-        add_box(vertices, [-0.03, 0.08, -0.18], [0.03, 0.13, -0.155], [0.35, 0.15, 0.12])
+        # Simba: Sculpted feline head, amber eyes, rounded ears, whiskered snout, mane
+        gold_fur = [0.90, 0.72, 0.32]
+        mane_col = [0.65, 0.28, 0.10]
+        # Rounded lion head
+        add_sphere(vertices, [0.0, 0.18, 0.0], 0.18, gold_fur, rings=8, sectors=12)
+        # Muzzle & whiskered nose
+        add_ellipsoid(vertices, [0.0, 0.12, -0.15], [0.09, 0.08, 0.10], [0.96, 0.88, 0.72], rings=6, sectors=8)
+        add_sphere(vertices, [0.0, 0.15, -0.22], 0.035, [0.25, 0.12, 0.10], rings=4, sectors=6)
+        # Perked rounded lion ears
+        add_ellipsoid(vertices, [-0.14, 0.32, 0.0], [0.05, 0.07, 0.03], gold_fur, rings=5, sectors=6)
+        add_ellipsoid(vertices, [ 0.14, 0.32, 0.0], [0.05, 0.07, 0.03], gold_fur, rings=5, sectors=6)
+        # Lion head mane crown
+        add_ellipsoid(vertices, [0.0, 0.25, 0.08], [0.22, 0.14, 0.18], mane_col, rings=7, sectors=10)
 
     elif world_idx == 5:
-        # Ariel: Voluminous flowing crimson red hair + purple starfish hairclip
-        add_box(vertices, [-0.20, 0.16, -0.14], [0.20, 0.38, 0.20], hr)
-        # Giant red side bangs
-        add_box(vertices, [-0.18, 0.24, -0.21], [0.05, 0.42, -0.14], hr)
-        # Flowing red locks down sides & back
-        add_box(vertices, [-0.24, -0.12, -0.04], [-0.16, 0.24, 0.18], hr)
-        add_box(vertices, [ 0.16, -0.12, -0.04], [ 0.24, 0.24, 0.18], hr)
-        # Aqua starfish hairclip
-        add_box(vertices, [0.14, 0.28, -0.16], [0.22, 0.36, -0.09], [0.35, 0.85, 0.90])
+        # Ariel: Voluminous sweeping crimson hair locks + lavender starfish hairclip
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.20, 0.18, 0.20], hr, rings=8, sectors=12)
+        # Sweeping front wave bang
+        bang_pts = [[-0.12, 0.26, -0.12], [0.0, 0.34, -0.18], [0.14, 0.22, -0.14]]
+        add_curved_strand(vertices, bang_pts, radius=0.05, color=hr, sectors=6)
+        # Long flowing locks down both sides
+        lock_l = [[-0.18, 0.20, 0.0], [-0.22, 0.0, 0.08], [-0.18, -0.22, 0.12]]
+        lock_r = [[ 0.18, 0.20, 0.0], [ 0.22, 0.0, 0.08], [ 0.18, -0.22, 0.12]]
+        add_curved_strand(vertices, lock_l, radius=0.05, color=hr, sectors=6)
+        add_curved_strand(vertices, lock_r, radius=0.05, color=hr, sectors=6)
+        # Starfish hairpin
+        add_sphere(vertices, [0.16, 0.26, -0.10], 0.04, [0.45, 0.85, 0.90], rings=5, sectors=6)
 
     elif world_idx == 6:
-        # Peter Pan: Spiky auburn hair + Robin Hood pointed green hat with tall red feather
-        add_box(vertices, [-0.18, 0.18, -0.14], [0.18, 0.35, 0.19], hr)
+        # Peter Pan: Spiky auburn hair + Robin Hood pointed alpine cap with tall red feather
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.18, 0.16, 0.18], hr, rings=8, sectors=12)
         # Pointed green cap
-        cap_green = [0.18, 0.54, 0.22]
-        add_box(vertices, [-0.19, 0.28, -0.15], [0.19, 0.42, 0.20], cap_green)
-        add_box(vertices, [-0.10, 0.40, -0.04], [0.10, 0.52, 0.18], cap_green)
+        cap_green = [0.18, 0.54, 0.24]
+        add_tapered_cylinder(vertices, [0.0, 0.26, 0.0], [0.0, 0.44, 0.06], 0.19, 0.06, cap_green, sectors=10)
         # Tall scarlet feather on left side
-        add_box(vertices, [-0.18, 0.36, 0.02], [-0.14, 0.65, 0.08], [0.90, 0.12, 0.15])
+        feather_pts = [[-0.14, 0.32, 0.04], [-0.16, 0.48, 0.08], [-0.14, 0.62, 0.12]]
+        add_curved_strand(vertices, feather_pts, radius=0.022, color=[0.90, 0.12, 0.15], sectors=4)
 
     else:
-        # Anna: Auburn hair with two braided pigtails over shoulders & white streak
-        add_box(vertices, [-0.18, 0.18, -0.14], [0.18, 0.38, 0.19], hr)
-        # Iconic white hair streak on right side
-        add_box(vertices, [0.08, 0.22, -0.16], [0.14, 0.35, -0.08], [0.95, 0.95, 0.95])
-        # Two braids dropping forward over shoulders
-        add_box(vertices, [-0.20, -0.15, -0.14], [-0.14, 0.18, -0.06], hr)
-        add_box(vertices, [ 0.14, -0.15, -0.14], [ 0.20, 0.18, -0.06], hr)
-        # Teal hair bows at ends of braids
-        add_box(vertices, [-0.21, -0.18, -0.14], [-0.13, -0.12, -0.06], [0.20, 0.60, 0.65])
-        add_box(vertices, [ 0.13, -0.18, -0.14], [ 0.21, -0.12, -0.06], [0.20, 0.60, 0.65])
+        # Elsa: Platinum blonde hair with side swept thick French braid over left shoulder
+        add_ellipsoid(vertices, [0.0, 0.22, 0.04], [0.18, 0.16, 0.18], hr, rings=8, sectors=12)
+        # Voluminous French braid swept over left shoulder
+        braid_pts = [
+            [-0.08, 0.22, 0.12], [-0.18, 0.10, 0.06], [-0.20, -0.06, -0.04],
+            [-0.18, -0.24, -0.08], [-0.16, -0.42, -0.06]
+        ]
+        add_curved_strand(vertices, braid_pts, radius=0.055, color=hr, sectors=8)
+        # Crystalline snowflake hairpin
+        add_sphere(vertices, [0.12, 0.26, -0.12], 0.035, [0.90, 0.98, 1.0], rings=5, sectors=6)
 
     return _mesh(vertices)
 
 
 # =============================================================================
-# 3. RUNNER ARMS MESH FACTORY
+# 3. RUNNER ARMS MESH FACTORY (SMOOTH TAPERED LIMBS & MODELED HANDS)
 # =============================================================================
 
 def create_runner_arm(world_idx: int, world_config) -> Mesh:
@@ -263,29 +286,49 @@ def create_runner_arm(world_idx: int, world_config) -> Mesh:
     jk = list(world_config.runner_jacket)
     sk = list(world_config.runner_skin)
     ac = list(world_config.runner_accent)
-    white = [0.95, 0.95, 0.95]
 
-    if world_idx == 2: # Aladdin: bare arms with gold wrist cuffs
-        add_box(vertices, [-0.07, -0.42, -0.07], [0.07, 0.0, 0.07], sk)
-        add_box(vertices, [-0.075, -0.48, -0.075], [0.075, -0.42, 0.075], [0.95, 0.82, 0.22])
-        add_box(vertices, [-0.065, -0.55, -0.065], [0.065, -0.48, 0.065], sk)
-    elif world_idx == 4: # Simba: golden fur paws
-        add_box(vertices, [-0.07, -0.44, -0.07], [0.07, 0.0, 0.07], jk)
-        add_box(vertices, [-0.08, -0.55, -0.09], [0.08, -0.44, 0.07], [0.96, 0.88, 0.65])
-    elif world_idx == 1: # Snow White: red/blue slashed puff sleeves + bare forearms
-        add_box(vertices, [-0.10, -0.22, -0.10], [0.10, 0.0, 0.10], [0.20, 0.35, 0.80])
-        add_box(vertices, [-0.105, -0.18, -0.105], [0.105, -0.12, 0.105], [0.85, 0.15, 0.15])
-        add_box(vertices, [-0.065, -0.55, -0.065], [0.065, -0.22, 0.065], sk)
-    else: # Standard sleeved jacket with wrist cuff & glove
-        add_box(vertices, [-0.07, -0.34, -0.07], [0.07, 0.0, 0.07], jk)
-        add_box(vertices, [-0.075, -0.40, -0.075], [0.075, -0.34, 0.075], ac)
-        add_box(vertices, [-0.065, -0.55, -0.065], [0.065, -0.40, 0.065], sk)
+    # Shoulder deltoid joint sphere
+    add_sphere(vertices, [0.0, 0.0, 0.0], 0.09, jk if world_idx != 2 else sk, rings=6, sectors=8)
+
+    if world_idx == 2:  # Aladdin: muscular bare arm with gold wrist cuff
+        add_tapered_cylinder(vertices, [0.0, -0.28, 0.0], [0.0, 0.0, 0.0], 0.065, 0.08, sk, sectors=8)
+        # Elbow joint
+        add_sphere(vertices, [0.0, -0.28, 0.0], 0.065, sk, rings=5, sectors=6)
+        # Forearm
+        add_tapered_cylinder(vertices, [0.0, -0.48, 0.0], [0.0, -0.28, 0.0], 0.055, 0.065, sk, sectors=8)
+        # Gold wrist bracelet
+        add_tapered_cylinder(vertices, [0.0, -0.48, 0.0], [0.0, -0.44, 0.0], 0.065, 0.065, [0.95, 0.82, 0.22], sectors=8)
+        # Sculpted hand
+        add_ellipsoid(vertices, [0.0, -0.54, 0.0], [0.045, 0.07, 0.035], sk, rings=5, sectors=6)
+
+    elif world_idx == 4:  # Simba: feline foreleg with golden fur and paw pads
+        add_tapered_cylinder(vertices, [0.0, -0.28, 0.0], [0.0, 0.0, 0.0], 0.075, 0.09, jk, sectors=8)
+        add_sphere(vertices, [0.0, -0.28, 0.0], 0.075, jk, rings=5, sectors=6)
+        add_tapered_cylinder(vertices, [0.0, -0.48, 0.0], [0.0, -0.28, 0.0], 0.065, 0.075, jk, sectors=8)
+        # Paw
+        add_ellipsoid(vertices, [0.0, -0.54, -0.02], [0.065, 0.06, 0.08], [0.96, 0.88, 0.65], rings=5, sectors=7)
+
+    elif world_idx == 1:  # Snow White: slashed puff sleeve + fair skin forearm
+        # Puffed royal blue shoulder ball
+        add_sphere(vertices, [0.0, -0.10, 0.0], 0.11, [0.18, 0.32, 0.75], rings=7, sectors=10)
+        # Red teardrop sleeve slashes
+        add_sphere(vertices, [0.0, -0.10, -0.10], 0.04, [0.85, 0.12, 0.15], rings=4, sectors=6)
+        # Forearm
+        add_tapered_cylinder(vertices, [0.0, -0.48, 0.0], [0.0, -0.18, 0.0], 0.055, 0.065, sk, sectors=8)
+        add_ellipsoid(vertices, [0.0, -0.54, 0.0], [0.045, 0.065, 0.035], sk, rings=5, sectors=6)
+
+    else:  # Standard sleeved arm with contoured hand
+        add_tapered_cylinder(vertices, [0.0, -0.28, 0.0], [0.0, 0.0, 0.0], 0.065, 0.08, jk, sectors=8)
+        add_sphere(vertices, [0.0, -0.28, 0.0], 0.065, jk, rings=5, sectors=6)
+        add_tapered_cylinder(vertices, [0.0, -0.48, 0.0], [0.0, -0.28, 0.0], 0.055, 0.065, jk, sectors=8)
+        # Hand with skin tone
+        add_ellipsoid(vertices, [0.0, -0.54, 0.0], [0.045, 0.065, 0.035], sk, rings=5, sectors=6)
 
     return _mesh(vertices)
 
 
 # =============================================================================
-# 4. RUNNER LEGS MESH FACTORY (WORLD SPECIFIC PANTS & DETAILED SHOES)
+# 4. RUNNER LEGS MESH FACTORY (SMOOTH TAPERED LIMBS & MODELED FOOTWEAR)
 # =============================================================================
 
 def create_runner_leg(world_idx: int, world_config) -> Mesh:
@@ -293,47 +336,65 @@ def create_runner_leg(world_idx: int, world_config) -> Mesh:
     pt = list(world_config.runner_pants)
     sh = list(world_config.runner_shoes)
     sk = list(world_config.runner_skin)
-    white = [0.96, 0.96, 0.96]
+
+    # Hip joint sphere
+    add_sphere(vertices, [0.0, 0.0, 0.0], 0.09, pt, rings=5, sectors=8)
 
     if world_idx == 0:
-        # Cinderella: Gown leggings with sparkling translucent glass slippers
+        # Cinderella: Gown leggings with sparkling glass slippers
         glass = [0.85, 0.95, 1.00]
-        glass_rim = [0.60, 0.85, 1.00]
-        add_box(vertices, [-0.09, -0.60, -0.09], [0.09, 0.0, 0.09], pt)
-        # Transparent glass slipper with delicate high heel & crystal heart toe
-        add_box(vertices, [-0.095, -0.74, -0.16], [0.095, -0.60, 0.095], glass)
-        add_box(vertices, [-0.04, -0.80, 0.04], [0.04, -0.74, 0.095], glass_rim) # Heel
-        add_box(vertices, [-0.06, -0.66, -0.18], [0.06, -0.58, -0.12], [1.0, 1.0, 1.0]) # Heart
+        # Thigh & Knee
+        add_tapered_cylinder(vertices, [0.0, -0.36, 0.0], [0.0, 0.0, 0.0], 0.075, 0.09, pt, sectors=8)
+        add_sphere(vertices, [0.0, -0.36, 0.0], 0.075, pt, rings=5, sectors=6)
+        # Calf
+        add_tapered_cylinder(vertices, [0.0, -0.66, 0.0], [0.0, -0.36, 0.0], 0.06, 0.075, pt, sectors=8)
+        # Glass Slipper with delicate toe
+        add_ellipsoid(vertices, [0.0, -0.72, -0.06], [0.065, 0.05, 0.12], glass, rings=6, sectors=8)
+        # Crystal heart accent on toe
+        add_sphere(vertices, [0.0, -0.70, -0.14], 0.025, [1.0, 1.0, 1.0], rings=4, sectors=6)
 
     elif world_idx == 2:
-        # Aladdin: Puffy white harem pants gathered at ankle & curled golden slippers
-        add_box(vertices, [-0.12, -0.58, -0.12], [0.12, 0.0, 0.12], pt)
+        # Aladdin: Billowing puffy white harem pants gathered at ankle & curled golden slippers
+        # Puffy thigh
+        add_ellipsoid(vertices, [0.0, -0.22, 0.0], [0.12, 0.18, 0.12], pt, rings=6, sectors=10)
+        # Puffy calf gathered at ankle
+        add_ellipsoid(vertices, [0.0, -0.52, 0.0], [0.11, 0.16, 0.11], pt, rings=6, sectors=10)
         # Curled toe Arabian slipper
-        add_box(vertices, [-0.09, -0.72, -0.15], [0.09, -0.58, 0.09], sh)
-        add_box(vertices, [-0.06, -0.68, -0.22], [0.06, -0.62, -0.14], [0.95, 0.82, 0.22]) # Curl
+        add_ellipsoid(vertices, [0.0, -0.72, -0.04], [0.065, 0.05, 0.11], sh, rings=6, sectors=8)
+        # Pointed curl at tip of toe
+        curl_pts = [[0.0, -0.72, -0.12], [0.0, -0.68, -0.18], [0.0, -0.64, -0.15]]
+        add_curved_strand(vertices, curl_pts, radius=0.025, color=[0.95, 0.82, 0.22], sectors=4)
 
     elif world_idx == 4:
-        # Simba: Lion fur digitigrade hind legs with claws
-        add_box(vertices, [-0.09, -0.62, -0.09], [0.09, 0.0, 0.09], pt)
-        add_box(vertices, [-0.10, -0.76, -0.17], [0.10, -0.62, 0.09], [0.92, 0.76, 0.36])
-        # Three dark claws
-        for cx in [-0.07, 0.0, 0.07]:
-            add_box(vertices, [cx - 0.02, -0.78, -0.20], [cx + 0.02, -0.72, -0.16], [0.20, 0.15, 0.12])
+        # Simba: Feline muscular hind leg with digitigrade paws & claws
+        lion_fur = [0.90, 0.72, 0.32]
+        add_tapered_cylinder(vertices, [0.0, -0.34, 0.0], [0.0, 0.0, 0.0], 0.08, 0.095, lion_fur, sectors=8)
+        add_sphere(vertices, [0.0, -0.34, 0.0], 0.08, lion_fur, rings=5, sectors=6)
+        add_tapered_cylinder(vertices, [0.0, -0.66, 0.0], [0.0, -0.34, 0.0], 0.065, 0.08, lion_fur, sectors=8)
+        # Padded paw
+        add_ellipsoid(vertices, [0.0, -0.72, -0.05], [0.075, 0.05, 0.11], [0.96, 0.88, 0.65], rings=5, sectors=8)
+        # Dark claws
+        for cx in [-0.04, 0.0, 0.04]:
+            add_sphere(vertices, [cx, -0.72, -0.14], 0.018, [0.20, 0.15, 0.12], rings=3, sectors=4)
 
     elif world_idx == 5:
-        # Ariel: Scaled emerald mermaid fin leggings with ocean fin flair
+        # Ariel: Scaled emerald mermaid fin leggings with fin flukes
         scale_green = [0.12, 0.68, 0.62]
         fin_light = [0.35, 0.88, 0.80]
-        add_box(vertices, [-0.09, -0.62, -0.09], [0.09, 0.0, 0.09], scale_green)
-        add_box(vertices, [-0.10, -0.76, -0.16], [0.10, -0.62, 0.10], scale_green)
-        # Back fin flair
-        add_box(vertices, [-0.13, -0.74, 0.08], [0.13, -0.60, 0.18], fin_light)
+        add_tapered_cylinder(vertices, [0.0, -0.34, 0.0], [0.0, 0.0, 0.0], 0.075, 0.09, scale_green, sectors=8)
+        add_sphere(vertices, [0.0, -0.34, 0.0], 0.075, scale_green, rings=5, sectors=6)
+        add_tapered_cylinder(vertices, [0.0, -0.66, 0.0], [0.0, -0.34, 0.0], 0.06, 0.075, scale_green, sectors=8)
+        # Fin fluke foot
+        add_ellipsoid(vertices, [0.0, -0.72, -0.04], [0.07, 0.04, 0.13], scale_green, rings=5, sectors=8)
+        add_ellipsoid(vertices, [0.0, -0.70, 0.10], [0.10, 0.03, 0.08], fin_light, rings=4, sectors=6)
 
     else:
-        # Standard detailed trousers with layered boot / sneaker & sole
-        add_box(vertices, [-0.09, -0.60, -0.09], [0.09, 0.0, 0.09], pt)
-        add_box(vertices, [-0.095, -0.74, -0.16], [0.095, -0.60, 0.095], sh)
-        add_box(vertices, [-0.10,  -0.80, -0.17], [0.10,  -0.74, 0.10], white)
+        # Standard sleek trousers with sculpted shoes
+        add_tapered_cylinder(vertices, [0.0, -0.36, 0.0], [0.0, 0.0, 0.0], 0.075, 0.09, pt, sectors=8)
+        add_sphere(vertices, [0.0, -0.36, 0.0], 0.075, pt, rings=5, sectors=6)
+        add_tapered_cylinder(vertices, [0.0, -0.66, 0.0], [0.0, -0.36, 0.0], 0.06, 0.075, pt, sectors=8)
+        # Modeled shoe / boot
+        add_ellipsoid(vertices, [0.0, -0.72, -0.05], [0.065, 0.055, 0.12], sh, rings=6, sectors=8)
 
     return _mesh(vertices)
 
@@ -343,7 +404,7 @@ def create_runner_leg(world_idx: int, world_config) -> Mesh:
 # =============================================================================
 
 class Player:
-    """3D Player Character Entity supporting 8 highly distinctive Disney Runners."""
+    """3D Player Character Entity supporting 8 highly distinctive, organic Disney Runners."""
 
     def __init__(self):
         self.movement = PlayerMovement()
@@ -391,10 +452,15 @@ class Player:
 
     def update(self, delta_time: float) -> None:
         self.movement.update(delta_time)
+        if getattr(self.movement, "just_landed", False):
+            self.animation.trigger_landing()
+            self.movement.just_landed = False
         self.animation.update(
             delta_time=delta_time,
             state=self.movement.state,
-            lateral_velocity=self.movement.lateral_velocity
+            lateral_velocity=self.movement.lateral_velocity,
+            velocity_y=self.movement.velocity_y,
+            is_grounded=self.movement.is_grounded
         )
 
     @property

@@ -19,7 +19,11 @@ from engine.mesh import Mesh, VertexAttribute
 from engine.shader import ShaderProgram
 from engine.camera import Camera
 from engine.renderer import Renderer
-from entities.scenery import add_quad, add_box, add_tree, add_guardrail
+from entities.scenery import (
+    add_quad, add_box, add_tree, add_guardrail,
+    add_toadstool, add_lantern_post, add_coral_formation
+)
+from engine.organic_mesh import add_sphere, add_tapered_cylinder, add_ellipsoid
 
 
 # Default theme colors (Cinderella / World 0)
@@ -189,12 +193,12 @@ class RoadSegment:
             # Fallen mossy logs
             log_col = [0.32, 0.20, 0.12]
             moss_col = [0.22, 0.45, 0.18]
-            add_box(vertices_list, [-11.0, 0.0, -2.0], [-7.5, 0.45, -1.2], log_col)
-            add_box(vertices_list, [-10.5, 0.40, -1.9], [-8.0, 0.48, -1.3], moss_col)
+            add_tapered_cylinder(vertices_list, [-11.0, 0.22, -2.0], [-7.5, 0.22, -1.2], 0.26, 0.22, log_col, sectors=8)
+            add_tapered_cylinder(vertices_list, [-10.5, 0.44, -1.9], [-8.0, 0.44, -1.3], 0.15, 0.12, moss_col, sectors=6)
             # Giant red toadstools
-            self._add_toadstool(vertices_list, -7.2, 3.0, 1.3)
-            self._add_toadstool(vertices_list, -6.8, 4.2, 0.8)
-            self._add_toadstool(vertices_list,  7.2, -5.0, 1.1)
+            add_toadstool(vertices_list, -7.2, 3.0, 1.3)
+            add_toadstool(vertices_list, -6.8, 4.2, 0.8)
+            add_toadstool(vertices_list,  7.2, -5.0, 1.1)
 
         elif style == "desert": # ALADDIN
             # Arabian city walls, desert sand dunes, date palms & market stalls
@@ -210,21 +214,23 @@ class RoadSegment:
             # Striped fabric awning roof
             add_box(vertices_list, [6.5, 2.8, -5.2], [11.5, 3.0, -1.5], awning_red)
             add_box(vertices_list, [6.5, 2.8, -1.5], [11.5, 3.0,  2.2], awning_white)
+            # Golden onion dome atop market
+            add_ellipsoid(vertices_list, [9.7, 3.9, -1.5], [1.4, 1.1, 1.4], [0.95, 0.82, 0.25], rings=8, sectors=12)
             # Sand dunes on left
-            add_box(vertices_list, [-16.0, 0.0, -10.0], [-10.0, 2.2, 8.0], sand_col)
+            add_ellipsoid(vertices_list, [-13.0, 0.5, -2.0], [4.5, 2.0, 7.0], sand_col, rings=8, sectors=12)
 
         elif style == "lanterns": # TANGLED
             # Glowing festival lantern posts, stone bridges, purple kingdom architecture
             add_tree(vertices_list, x=-9.0, z=-8.0, scale=1.1, foliage_tint=ft)
             add_tree(vertices_list, x=9.0,  z=6.0,  scale=1.15, foliage_tint=ft)
             # Ornate lantern posts with glowing lanterns
-            self._add_lantern_post(vertices_list, -6.8, -3.0)
-            self._add_lantern_post(vertices_list,  6.8,  3.0)
-            # Kingdom castle tower on the side
+            add_lantern_post(vertices_list, -6.8, -3.0)
+            add_lantern_post(vertices_list,  6.8,  3.0)
+            # Kingdom castle tower on the side with conical roof
             stone_col = [0.55, 0.48, 0.62]
-            roof_gold = [0.95, 0.78, 0.22]
-            add_box(vertices_list, [10.0, 0.0, -8.0], [14.0, 5.5, -4.0], stone_col)
-            add_box(vertices_list, [9.5, 5.5, -8.5], [14.5, 7.5, -3.5], roof_gold) # Turret roof
+            roof_purple = [0.45, 0.22, 0.65]
+            add_tapered_cylinder(vertices_list, [12.0, 0.0, -6.0], [12.0, 5.5, -6.0], 1.8, 1.6, stone_col, sectors=12)
+            add_tapered_cylinder(vertices_list, [12.0, 5.5, -6.0], [12.0, 8.5, -6.0], 2.1, 0.05, roof_purple, sectors=12)
 
         elif style == "savanna": # LION KING
             # African savanna: flat-top acacia trees, Pride Rock style stone koppies, dry grass
@@ -233,12 +239,12 @@ class RoadSegment:
             add_tree(vertices_list, x=10.5,  z=4.0,  scale=0.90, foliage_tint=acacia_col)
             # Red/brown rock kopje outcrop
             rock_col = [0.62, 0.42, 0.25]
-            add_box(vertices_list, [-15.0, 0.0, -4.0], [-8.5, 3.2, 4.0], rock_col)
-            add_box(vertices_list, [-13.5, 3.0, -2.5], [-9.5, 4.2, 2.5], [c * 1.15 for c in rock_col])
+            add_ellipsoid(vertices_list, [-12.0, 1.5, 0.0], [3.5, 2.2, 4.0], rock_col, rings=8, sectors=12)
+            add_ellipsoid(vertices_list, [-11.0, 3.2, 0.5], [2.2, 1.4, 2.5], [c * 1.15 for c in rock_col], rings=7, sectors=10)
             # Dry savanna grass clumps
             grass_dry = [0.72, 0.60, 0.22]
-            add_box(vertices_list, [-7.2, 0.0, 6.0], [-6.4, 0.60, 6.8], grass_dry)
-            add_box(vertices_list, [ 6.5, 0.0, -8.0], [ 7.3, 0.65, -7.2], grass_dry)
+            add_ellipsoid(vertices_list, [-6.8, 0.3, 6.4], [0.45, 0.35, 0.45], grass_dry, rings=5, sectors=8)
+            add_ellipsoid(vertices_list, [ 6.9, 0.35, -7.6], [0.48, 0.38, 0.48], grass_dry, rings=5, sectors=8)
 
         elif style == "underwater": # LITTLE MERMAID
             # Coral reef pillars, sea kelp vegetation, floating air bubbles
@@ -246,26 +252,24 @@ class RoadSegment:
             coral_teal = [0.15, 0.75, 0.80]
             coral_gold = [0.95, 0.75, 0.25]
             bubble_col = [0.85, 0.95, 1.00]
-            # Left coral garden
-            add_box(vertices_list, [-9.5, 0.0, -6.0], [-8.2, 3.2, -4.8], coral_pink)
-            add_box(vertices_list, [-8.8, 0.0, -4.5], [-7.6, 2.4, -3.5], coral_teal)
-            add_box(vertices_list, [-12.0, 0.0, 2.0], [-10.5, 4.0, 3.5], coral_gold)
-            # Right coral reef
-            add_box(vertices_list, [8.2, 0.0, 3.0], [9.5, 3.5, 4.5], coral_teal)
-            add_box(vertices_list, [9.2, 0.0, 4.8], [10.4, 2.6, 6.0], coral_pink)
-            # Floating air bubbles
-            add_box(vertices_list, [-7.5, 1.8, 1.0], [-7.1, 2.2, 1.4], bubble_col)
-            add_box(vertices_list, [ 7.2, 2.4, -4.0], [ 7.6, 2.8, -3.6], bubble_col)
+            # Left and right branching organic coral reefs
+            add_coral_formation(vertices_list, -8.8, -5.0, scale=1.1, color=coral_pink)
+            add_coral_formation(vertices_list, -11.5, 3.0, scale=1.3, color=coral_gold)
+            add_coral_formation(vertices_list,  8.8,  3.5, scale=1.2, color=coral_teal)
+            # Floating spherical air bubbles with specular glint
+            add_sphere(vertices_list, [-7.3, 2.0, 1.2], 0.22, bubble_col, rings=6, sectors=8)
+            add_sphere(vertices_list, [ 7.4, 2.6, -3.8], 0.26, bubble_col, rings=6, sectors=8)
+            add_sphere(vertices_list, [-6.8, 3.4, -4.5], 0.18, bubble_col, rings=5, sectors=8)
 
         elif style == "neverland": # PETER PAN
             # Fantasy forest, Jolly Roger pirate barrels, rope rigging posts
             add_tree(vertices_list, x=-9.0, z=-9.0, scale=1.2, foliage_tint=ft)
             add_tree(vertices_list, x=10.0, z=5.0,  scale=1.25, foliage_tint=ft)
-            # Pirate rum barrels & treasure chest
+            # Cylindrical Pirate rum barrels & treasure chest
             barrel_col = [0.45, 0.28, 0.15]
             chest_gold = [0.95, 0.82, 0.22]
-            add_box(vertices_list, [-7.8, 0.0, -2.0], [-6.8, 1.1, -1.0], barrel_col)
-            add_box(vertices_list, [-7.5, 0.0, -0.8], [-6.7, 0.9,  0.0], barrel_col)
+            add_tapered_cylinder(vertices_list, [-7.3, 0.0, -1.5], [-7.3, 1.1, -1.5], 0.42, 0.38, barrel_col, sectors=10)
+            add_tapered_cylinder(vertices_list, [-7.1, 0.0, -0.4], [-7.1, 0.9, -0.4], 0.36, 0.32, barrel_col, sectors=8)
             add_box(vertices_list, [ 6.8, 0.0,  2.0], [ 8.0, 0.75, 3.2], [0.38, 0.22, 0.12])
             add_box(vertices_list, [ 7.1, 0.35, 1.95], [ 7.7, 0.50, 2.05], chest_gold) # Lock
 
@@ -275,12 +279,12 @@ class RoadSegment:
             snow_col = [0.96, 0.98, 1.00]
             add_tree(vertices_list, x=-9.0, z=-8.0, scale=1.1, foliage_tint=ft)
             add_tree(vertices_list, x=9.5,  z=6.0,  scale=1.15, foliage_tint=ft)
-            # Snow banks along side of road
-            add_box(vertices_list, [-8.5, 0.0, -12.0], [-6.5, 0.75, 12.0], snow_col)
-            add_box(vertices_list, [ 6.5, 0.0, -12.0], [ 8.5, 0.75, 12.0], snow_col)
-            # Giant icy crystal spires
-            add_box(vertices_list, [-12.0, 0.0, -3.0], [-10.2, 5.0, -1.5], ice_col)
-            add_box(vertices_list, [ 11.0, 0.0,  2.0], [ 12.8, 4.5,  3.5], ice_col)
+            # Smooth rounded snow banks along side of road
+            add_ellipsoid(vertices_list, [-7.5, 0.4, 0.0], [1.2, 0.55, 12.0], snow_col, rings=6, sectors=10)
+            add_ellipsoid(vertices_list, [ 7.5, 0.4, 0.0], [1.2, 0.55, 12.0], snow_col, rings=6, sectors=10)
+            # Giant crystalline ice spires
+            add_tapered_cylinder(vertices_list, [-11.0, 0.0, -2.2], [-11.0, 5.2, -2.2], 0.85, 0.05, ice_col, sectors=8)
+            add_tapered_cylinder(vertices_list, [ 11.8, 0.0,  2.8], [ 11.8, 4.8,  2.8], 0.75, 0.05, ice_col, sectors=8)
 
         else: # CINDERELLA / KINGDOM
             # Royal palace parapets, castle spires with sapphire pennants, royal trees
@@ -289,10 +293,10 @@ class RoadSegment:
             gold_accent  = [0.95, 0.82, 0.22]
             add_tree(vertices_list, x=-9.0, z=-8.0, scale=1.1, foliage_tint=ft)
             add_tree(vertices_list, x=9.5,  z=7.0,  scale=1.15, foliage_tint=ft)
-            # Royal castle tower structure
-            add_box(vertices_list, [-14.0, 0.0, -6.0], [-9.5, 6.0, -1.5], palace_stone)
-            add_box(vertices_list, [-14.5, 6.0, -6.5], [-9.0, 8.5, -1.0], palace_roof)
-            add_box(vertices_list, [-12.0, 8.5, -4.0], [-11.6, 9.8, -3.6], gold_accent) # Spire
+            # Royal cylindrical castle tower structure
+            add_tapered_cylinder(vertices_list, [-12.0, 0.0, -3.8], [-12.0, 6.2, -3.8], 2.2, 2.0, palace_stone, sectors=14)
+            add_tapered_cylinder(vertices_list, [-12.0, 6.2, -3.8], [-12.0, 9.4, -3.8], 2.4, 0.05, palace_roof, sectors=14)
+            add_sphere(vertices_list, [-12.0, 9.5, -3.8], 0.25, gold_accent, rings=5, sectors=8)
 
     def _add_toadstool(self, vertices_list: list, x: float, z: float, scale: float = 1.0) -> None:
         white = [0.95, 0.95, 0.92]

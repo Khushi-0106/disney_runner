@@ -23,34 +23,34 @@ void main()
     // Ambient component with subtle hemisphere tint (sky light vs bounce light)
     vec3 norm = normalize(Normal);
     float hemiFactor = clamp(norm.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 skyAmbient = vec3(0.42, 0.44, 0.50) * uLightColor;
-    vec3 groundAmbient = vec3(0.20, 0.18, 0.16) * uLightColor;
+    vec3 skyAmbient = vec3(0.48, 0.50, 0.58) * uLightColor;
+    vec3 groundAmbient = vec3(0.24, 0.20, 0.18) * uLightColor;
     vec3 ambient = mix(groundAmbient, skyAmbient, hemiFactor);
 
-    // Diffuse component (Lambertian with wrap-around light for softer shadows)
+    // Diffuse component (Lambertian with soft wrap-around light for organic Disney shading)
     vec3 lightDir = normalize(uLightPos - FragPos);
     float NdotL = dot(norm, lightDir);
     float diff = max(NdotL, 0.0);
-    // Subtle wrap lighting
-    float wrappedDiff = clamp((NdotL + 0.2) / 1.2, 0.0, 1.0);
-    vec3 diffuse = (diff * 0.8 + wrappedDiff * 0.2) * uLightColor;
+    // Organic wrap lighting (prevents harsh pitch-black shadow lines on curved character anatomy)
+    float wrappedDiff = clamp((NdotL + 0.3) / 1.3, 0.0, 1.0);
+    vec3 diffuse = (diff * 0.75 + wrappedDiff * 0.25) * uLightColor;
 
-    // Specular component (Blinn-Phong)
-    float specularStrength = 0.35;
+    // Specular component (Blinn-Phong with organic falloff)
+    float specularStrength = 0.42;
     vec3 viewDir = normalize(uViewPos - FragPos);
     vec3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(norm, halfwayDir), 0.0), 32.0);
+    float spec = pow(max(dot(norm, halfwayDir), 0.0), 40.0);
     vec3 specular = specularStrength * spec * uLightColor;
 
-    // Subtle Rim Lighting (Disney style glow on edges)
+    // Luminous Disney Rim Lighting (soft edge glow framing characters against the backdrop)
     float rimFactor = 1.0 - max(dot(viewDir, norm), 0.0);
-    rimFactor = pow(clamp(rimFactor, 0.0, 1.0), 3.0);
-    vec3 rim = rimFactor * 0.25 * uLightColor;
+    rimFactor = pow(clamp(rimFactor, 0.0, 1.0), 2.6);
+    vec3 rim = rimFactor * 0.32 * vec3(1.0, 0.95, 0.88) * uLightColor;
 
     // Combined lighting with surface color
     vec3 litColor = (ambient + diffuse + specular + rim) * VertexColor;
 
-    // Contact ambient shadow near road plane (y close to 0)
+    // Contact ambient occlusion shadow near ground plane (y close to 0)
     if (WorldPosY < 0.25 && WorldPosY >= 0.0) {
         float shadowFactor = clamp(WorldPosY / 0.25, 0.65, 1.0);
         litColor *= shadowFactor;

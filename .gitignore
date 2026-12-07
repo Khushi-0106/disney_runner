@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.depend
+*.layout
+Disney_Run_Through_Stories/obj/

@@ -264,16 +264,18 @@ class SpawningManager:
 
         chosen_lane = self.rng.choice(available_lanes)
 
-        # Roll calibrated distribution: 30%, 30%, 25%, 15%
+        # Roll calibrated distribution: Shield 25%, Magnet 25%, Double Score 15%, World Ability 10%, Heart Extra Life 25%
         roll = self.rng.random()
-        if roll < 0.30:
+        if roll < 0.25:
             p_type = PowerUpType.MAGIC_SHIELD
-        elif roll < 0.60:
+        elif roll < 0.50:
             p_type = PowerUpType.TREASURE_MAGNET
-        elif roll < 0.85:
+        elif roll < 0.65:
             p_type = PowerUpType.DOUBLE_SCORE
-        else:
+        elif roll < 0.75:
             p_type = PowerUpType.WORLD_ABILITY
+        else:
+            p_type = PowerUpType.EXTRA_LIFE
 
         powerup = PowerUp(
             powerup_type=p_type,

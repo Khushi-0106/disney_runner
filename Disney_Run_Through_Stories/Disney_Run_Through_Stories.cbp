@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="Disney_Run_Through_Stories" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/Disney_Run_Through_Stories" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+					<Add option="-DDEBUG" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/Disney_Run_Through_Stories" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+					<Add option="-DNDEBUG" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+			<Add option="-std=c++17" />
+			<Add option="-fexceptions" />
+			<Add directory="include" />
+			<Add directory="src" />
+		</Compiler>
+		<Linker>
+			<Add option="-Llib" />
+			<Add option="-lglfw3" />
+			<Add option="-lopengl32" />
+			<Add option="-lgdi32" />
+			<Add option="-lwinmm" />
+		</Linker>
+		<Unit filename="include/GL/glew.h" />
+		<Unit filename="include/GLFW/glfw3.h" />
+		<Unit filename="include/glm/glm.hpp" />
+		<Unit filename="include/glm/gtc/matrix_transform.hpp" />
+		<Unit filename="include/glm/gtc/type_ptr.hpp" />
+		<Unit filename="include/miniaudio.h" />
+		<Unit filename="include/stb_image.h" />
+		<Unit filename="src/Engine/AudioManager.cpp" />
+		<Unit filename="src/Engine/AudioManager.h" />
+		<Unit filename="src/Engine/Camera.cpp" />
+		<Unit filename="src/Engine/Camera.h" />
+		<Unit filename="src/Engine/InputManager.cpp" />
+		<Unit filename="src/Engine/InputManager.h" />
+		<Unit filename="src/Engine/Lighting.h" />
+		<Unit filename="src/Engine/Mesh.cpp" />
+		<Unit filename="src/Engine/Mesh.h" />
+		<Unit filename="src/Engine/OrganicMesh.cpp" />
+		<Unit filename="src/Engine/OrganicMesh.h" />
+		<Unit filename="src/Engine/Shader.cpp" />
+		<Unit filename="src/Engine/Shader.h" />
+		<Unit filename="src/Engine/Texture.cpp" />
+		<Unit filename="src/Engine/Texture.h" />
+		<Unit filename="src/Engine/Window.cpp" />
+		<Unit filename="src/Engine/Window.h" />
+		<Unit filename="src/Entities/Collectible.cpp" />
+		<Unit filename="src/Entities/Collectible.h" />
+		<Unit filename="src/Entities/Obstacle.cpp" />
+		<Unit filename="src/Entities/Obstacle.h" />
+		<Unit filename="src/Entities/PowerUp.cpp" />
+		<Unit filename="src/Entities/PowerUp.h" />
+		<Unit filename="src/Entities/Scenery.cpp" />
+		<Unit filename="src/Entities/Scenery.h" />
+		<Unit filename="src/Entities/Villain.cpp" />
+		<Unit filename="src/Entities/Villain.h" />
+		<Unit filename="src/Player/Player.cpp" />
+		<Unit filename="src/Player/Player.h" />
+		<Unit filename="src/Score/ScoreManager.cpp" />
+		<Unit filename="src/Score/ScoreManager.h" />
+		<Unit filename="src/UI/GameOver.cpp" />
+		<Unit filename="src/UI/GameOver.h" />
+		<Unit filename="src/UI/HUD.cpp" />
+		<Unit filename="src/UI/HUD.h" />
+		<Unit filename="src/UI/HowToPlay.cpp" />
+		<Unit filename="src/UI/HowToPlay.h" />
+		<Unit filename="src/UI/MainMenu.cpp" />
+		<Unit filename="src/UI/MainMenu.h" />
+		<Unit filename="src/UI/UIManager.cpp" />
+		<Unit filename="src/UI/UIManager.h" />
+		<Unit filename="src/UI/WorldSelection.cpp" />
+		<Unit filename="src/UI/WorldSelection.h" />
+		<Unit filename="src/Worlds/World.h" />
+		<Unit filename="src/Worlds/WorldManager.cpp" />
+		<Unit filename="src/Worlds/WorldManager.h" />
+		<Unit filename="src/glew.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/main.cpp" />
+		<Extensions>
+			<lib_finder disable_auto="1" />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

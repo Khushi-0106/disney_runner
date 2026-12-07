@@ -23,6 +23,7 @@ class PowerUpType(str, Enum):
     TREASURE_MAGNET = "treasure_magnet"
     DOUBLE_SCORE = "double_score"
     WORLD_ABILITY = "world_ability"
+    EXTRA_LIFE = "extra_life"
 
 
 # ---------------------------------------------------------------------------
@@ -185,6 +186,29 @@ def create_world_orb_mesh(world_index: int = 0, world_config=None) -> Mesh:
     return _make_mesh(vertices)
 
 
+def create_heart_mesh() -> Mesh:
+    """Builds a 3D glowing crimson Heart Extra Life icon."""
+    vertices: list = []
+    red = [0.98, 0.14, 0.30]
+    highlight = [1.0, 0.55, 0.65]
+    gold = [1.0, 0.85, 0.25]
+
+    # Left & Right heart lobes
+    add_box(vertices, [-0.30, 0.24, -0.10], [-0.04, 0.46, 0.10], red)
+    add_box(vertices, [ 0.04, 0.24, -0.10], [ 0.30, 0.46, 0.10], red)
+    add_box(vertices, [-0.26, 0.46, -0.08], [-0.08, 0.54, 0.08], highlight)
+    add_box(vertices, [ 0.08, 0.46, -0.08], [ 0.26, 0.54, 0.08], highlight)
+    # Heart body tapering down
+    add_box(vertices, [-0.32, 0.12, -0.11], [0.32, 0.30, 0.11], red)
+    add_box(vertices, [-0.22, 0.00, -0.10], [0.22, 0.12, 0.10], red)
+    add_box(vertices, [-0.12, -0.12, -0.08], [0.12, 0.00, 0.08], red)
+    add_box(vertices, [-0.05, -0.22, -0.06], [0.05, -0.12, 0.06], red)
+    # Golden sparkle crest
+    add_box(vertices, [-0.05, 0.56, -0.05], [0.05, 0.64, 0.05], gold)
+
+    return _make_mesh(vertices)
+
+
 # ---------------------------------------------------------------------------
 # PowerUp Mesh Cache (Singleton)
 # ---------------------------------------------------------------------------
@@ -202,6 +226,7 @@ class PowerUpMeshCache:
         self.magnet_mesh: Optional[Mesh] = None
         self.double_score_mesh: Optional[Mesh] = None
         self.world_orb_mesh: Optional[Mesh] = None
+        self.heart_mesh: Optional[Mesh] = None
         self._world_index: int = -1
 
     @classmethod
@@ -219,6 +244,8 @@ class PowerUpMeshCache:
             self.magnet_mesh = create_magnet_mesh()
         if self.double_score_mesh is None:
             self.double_score_mesh = create_double_score_mesh()
+        if self.heart_mesh is None:
+            self.heart_mesh = create_heart_mesh()
         if self.world_orb_mesh is None or self._world_index != world_index:
             if self.world_orb_mesh is not None:
                 self.world_orb_mesh.delete()
@@ -247,6 +274,8 @@ class PowerUpMeshCache:
             return self.double_score_mesh
         elif powerup_type == PowerUpType.WORLD_ABILITY:
             return self.world_orb_mesh
+        elif powerup_type == PowerUpType.EXTRA_LIFE:
+            return self.heart_mesh
         return None
 
     def delete(self) -> None:
@@ -263,6 +292,9 @@ class PowerUpMeshCache:
         if self.world_orb_mesh:
             self.world_orb_mesh.delete()
             self.world_orb_mesh = None
+        if self.heart_mesh:
+            self.heart_mesh.delete()
+            self.heart_mesh = None
         self._world_index = -1
         PowerUpMeshCache._instance = None
 

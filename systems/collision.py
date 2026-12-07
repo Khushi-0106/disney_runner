@@ -39,12 +39,16 @@ class CollisionSystem:
     def check_player_obstacles(self, player: Player, obstacles: List[Obstacle]) -> Optional[Obstacle]:
         """
         Tests player against all active obstacles.
+        Ignores obstacles that have already collided to prevent repeated triggers.
         Returns the first obstacle collided with, or None if safe.
         """
         player_box = player.movement.get_bounding_box()
         player_z = player.movement.z
 
         for obs in obstacles:
+            if getattr(obs, "has_collided", False):
+                continue
+
             # Broad-phase spatial pruning along Z
             if abs(player_z - obs.z) > 2.0:
                 continue

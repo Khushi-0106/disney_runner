@@ -36,6 +36,8 @@ class PlayerMovement:
         self.state = STATE_RUNNING
         self.slide_timer = 0.0
         self.pending_slide_on_land = False
+        self.jump_buffer_timer = 0.0
+        self.just_landed = False
 
     def move_left(self) -> bool:
         """
@@ -70,10 +72,12 @@ class PlayerMovement:
             # If sliding, cancel slide and launch into jump
             self.slide_timer = 0.0
             self.pending_slide_on_land = False
+            self.jump_buffer_timer = 0.0
             self.velocity_y = settings.PLAYER_JUMP_VELOCITY
             self.is_grounded = False
             self.state = STATE_JUMPING
             return True
+        self.jump_buffer_timer = 0.14
         return False
 
     def slide(self) -> bool:
@@ -101,6 +105,9 @@ class PlayerMovement:
         if delta_time <= 0.0:
             return
 
+        if self.jump_buffer_timer > 0.0:
+            self.jump_buffer_timer = max(0.0, self.jump_buffer_timer - delta_time)
+
         # -------------------------------------------------------------
         # 1. Lateral (X) Lane Movement with Smooth Exponential Damping
         # -------------------------------------------------------------
@@ -126,14 +133,22 @@ class PlayerMovement:
 
             # Ground collision check
             if self.y <= 0.0:
+                was_airborne = not self.is_grounded
                 self.y = 0.0
                 self.velocity_y = 0.0
                 self.is_grounded = True
+                if was_airborne:
+                    self.just_landed = True
 
                 if self.pending_slide_on_land:
                     self.pending_slide_on_land = False
                     self.state = STATE_SLIDING
                     self.slide_timer = settings.PLAYER_SLIDE_DURATION
+                elif self.jump_buffer_timer > 0.0:
+                    self.jump_buffer_timer = 0.0
+                    self.velocity_y = settings.PLAYER_JUMP_VELOCITY
+                    self.is_grounded = False
+                    self.state = STATE_JUMPING
                 elif self.state == STATE_JUMPING:
                     self.state = STATE_RUNNING
 

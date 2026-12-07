@@ -38,11 +38,11 @@ FOG_START = 70.0
 FOG_END = 210.0
 
 # Third-Person Camera Placement
-CAMERA_OFFSET = [0.0, 3.8, 7.6]        # Position relative to player (behind + above)
-CAMERA_LOOK_AHEAD = 20.0                # Look-ahead distance down the track
+CAMERA_OFFSET = [0.0, 3.4, 7.8]        # Position relative to player (behind + above)
+CAMERA_LOOK_AHEAD = 16.0                # Look-ahead distance down the track
 CAMERA_SMOOTH_SPEED = 8.0               # Exponential damping coefficient
 CAMERA_POS = [0.0, CAMERA_OFFSET[1], CAMERA_OFFSET[2]]
-CAMERA_TARGET = [0.0, 0.8, -CAMERA_LOOK_AHEAD]
+CAMERA_TARGET = [0.0, 0.9, -CAMERA_LOOK_AHEAD]
 CAMERA_UP = [0.0, 1.0, 0.0]
 
 # Three-Lane Road Dimensions
@@ -76,17 +76,17 @@ PLAYER_WIDTH = 0.70                     # Collision bounding width
 PLAYER_DEPTH = 0.50                     # Collision bounding depth
 PLAYER_RUN_CADENCE = 3.2                # Steps cycle frequency in Hz
 
-# Villain Chase System Configuration (Evil Stepmother)
-VILLAIN_START_DISTANCE = 2.6            # Initial trailing distance behind player (Z)
-VILLAIN_MAX_DISTANCE = 3.2              # Safe max chase distance
-VILLAIN_MIN_DISTANCE = 0.8              # Caught / Game Over distance
-VILLAIN_WARNING_DISTANCE = 2.0          # Distance threshold for Warning state (Yellow)
-VILLAIN_CRITICAL_DISTANCE = 1.4         # Distance threshold for Critical state (Red)
+# Villain Chase System Configuration (Disney Antagonists)
+VILLAIN_START_DISTANCE = 2.0            # Initial trailing distance behind player (Z)
+VILLAIN_MAX_DISTANCE = 2.6              # Safe max chase distance (clearly visible in camera)
+VILLAIN_MIN_DISTANCE = 0.6              # Caught / Game Over distance
+VILLAIN_WARNING_DISTANCE = 1.6          # Distance threshold for Warning state (Yellow)
+VILLAIN_CRITICAL_DISTANCE = 1.1         # Distance threshold for Critical state (Red)
 VILLAIN_RECOVERY_RATE = 0.16            # Distance player gains per second when running cleanly
 VILLAIN_COIN_BONUS = 0.05               # Distance bonus per collectible collected
-VILLAIN_MISTAKE_PENALTY = 0.75          # Distance penalty on hurdle stumble / mistake
-VILLAIN_LATERAL_OFFSET = 0.78           # Lateral offset to prevent visual overlap with player
-VILLAIN_LATERAL_FOLLOW_SPEED = 6.5      # Smoothing speed for villain tracking player lane
+VILLAIN_MISTAKE_PENALTY = 0.65          # Distance penalty on hurdle stumble / mistake
+VILLAIN_LATERAL_OFFSET = 0.95           # Lateral offset to flank player and stay in full view
+VILLAIN_LATERAL_FOLLOW_SPEED = 7.0      # Smoothing speed for villain tracking player lane
 
 # Gameplay Specs (Planned for future phases)
 WORLD_TRANSITION_INTERVAL = 60.0  # Seconds per Disney world

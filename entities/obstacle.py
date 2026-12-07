@@ -474,6 +474,7 @@ class Obstacle:
         self.lane = max(-1, min(1, lane))
         self.x = float(self.lane * settings.LANE_WIDTH)
         self.z = float(z)
+        self.has_collided: bool = False
 
     def update(self, speed: float, delta_time: float) -> None:
         """Moves obstacle towards the camera along +Z."""
